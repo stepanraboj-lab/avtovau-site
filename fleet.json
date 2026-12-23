@@ -1,14 +1,7 @@
 {
   "company": {
     "name": "АвтоВау",
-    "alternate_names": [
-      "AutoVau",
-      "Авто Вау"
-    ],
-    "website_aliases": [
-      "AutoVau",
-      "xn--80aafa3dxak.xn--p1ai"
-    ],
+    "alternate_name": "AutoVau",
     "domain": "xn--80aafa3dxak.xn--p1ai",
     "city": "Москва",
     "phone_display": "+7 (977) 852-27-86",
@@ -115,7 +108,6 @@
       "contact_note": "Напишите — уточним даты и договоримся об аренде.",
       "status": "available",
       "rented_until": null,
-      "available_label": "Доступна",
       "photo": {
         "src": "assets/IMG_7593.jpeg",
         "alt": "Peugeot 308 SW, вид сбоку"
@@ -433,8 +425,8 @@
         "rub": 7000
       },
       "contact_note": "Напишите в Telegram, чтобы уточнить свободные даты и место передачи в Балашихе.",
-      "status": "rented",
-      "rented_until": "2026-12-04",
+      "status": "available",
+      "rented_until": null,
       "photo": {
         "src": "assets/kia-02.jpg",
         "alt": "Kia Rio, вид сбоку"
@@ -492,7 +484,7 @@
     "alt": "АвтоВау — аренда автомобилей в Москве"
   },
   "home_social_image": {
-    "src": "assets/autovau-social-preview.jpg",
+    "src": "assets/autovau-social-preview-safe-v2.jpg",
     "alt": "Фирменный логотип АвтоВау на фоне Москвы",
     "width": 1200,
     "height": 630
