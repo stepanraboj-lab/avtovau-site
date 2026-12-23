@@ -113,8 +113,9 @@
         "rub": 15000
       },
       "contact_note": "Напишите — уточним даты и договоримся об аренде.",
-      "status": "rented",
-      "rented_until": "2026-12-01",
+      "status": "available",
+      "rented_until": null,
+      "available_label": "Доступна",
       "photo": {
         "src": "assets/IMG_7593.jpeg",
         "alt": "Peugeot 308 SW, вид сбоку"
@@ -489,6 +490,12 @@
   "home_banner": {
     "src": "assets/autovau-hero.webp",
     "alt": "АвтоВау — аренда автомобилей в Москве"
+  },
+  "home_social_image": {
+    "src": "assets/autovau-social-preview.jpg",
+    "alt": "Фирменный логотип АвтоВау на фоне Москвы",
+    "width": 1200,
+    "height": 630
   },
   "analytics": {
     "counter_id": 114645808,

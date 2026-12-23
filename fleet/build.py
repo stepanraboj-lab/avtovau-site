@@ -126,7 +126,8 @@ def status(vehicle):
         until = date.fromisoformat(vehicle["rented_until"])
         label = f'<time datetime="{until.isoformat()}">В аренде до {until:%d.%m.%Y}</time>'
     else:
-        label = {"available": "Доступен", "unavailable": "Временно недоступен"}[kind]
+        label = {"available": escape(vehicle.get("available_label", "Доступен")),
+                 "unavailable": "Временно недоступен"}[kind]
     return f'<span class="availability availability--{kind}">{label}</span>'
 
 
@@ -193,10 +194,10 @@ def booking_contacts(data):
             + (f'<p>Электронная почта: {email}</p>' if email else ""))
 
 
-def metadata(company, vehicle, hero, legal):
+def metadata(company, vehicle, preview, legal):
     base = f'https://{company["domain"]}'
     url = base + (vehicle["path"] if vehicle else "/")
-    image = f'{base}/{hero["src"]}'
+    image = f'{base}/{preview["src"]}'
     brand = company["name"]
     if vehicle:
         name, year = vehicle["name"], vehicle["year"]
@@ -242,7 +243,9 @@ def metadata(company, vehicle, hero, legal):
         ]
     graph_json = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("<", "\\u003c")
     og = {"type": "website", "site_name": brand, "locale": "ru_RU", "title": title,
-          "description": description, "url": url, "image": image, "image:type": "image/jpeg", "image:alt": hero["alt"]}
+          "description": description, "url": url, "image": image, "image:type": "image/jpeg", "image:alt": preview["alt"]}
+    if "width" in preview and "height" in preview:
+        og.update({"image:width": str(preview["width"]), "image:height": str(preview["height"])})
     return "\n  ".join([
         f"<title>{escape(title)}</title>",
         f'<meta name="description" content="{escape(description)}">',
@@ -387,7 +390,7 @@ def pages(data, available):
             metadata=legal_metadata or (('<title>Страница не найдена — АвтоВау</title>'
                       '<meta name="description" content="Вернитесь на главную АвтоВау или откройте каталог автомобилей.">'
                       '<meta name="robots" content="noindex">') if missing
-            else metadata(company, v, v["photo"] if v else hero, legal)),
+            else metadata(company, v, v["photo"] if v else data.get("home_social_image", hero), legal)),
             dialog_title=f'Связаться с {escape(company["name"])}',
             dialog_model=f'<p id="booking-model" class="booking-dialog__model" hidden>{escape(v["name"])}</p>' if v else "",
             dialog_label="booking-title", booking_dates=render(
@@ -487,8 +490,7 @@ def validate(data, archive):
         if any(type(r["daily_rub"]) is not int or r["daily_rub"] <= 0 for r in v["tariffs"]):
             raise ValueError(f"{slug}: стоимость должна быть целым положительным числом")
     images = [data["home_photo"], *(image for v in vehicles for image in [v["photo"], catalog_photo(v), *v["gallery"]])]
-    if "home_banner" in data:
-        images.append(data["home_banner"])
+    images.extend(data[key] for key in ("home_banner", "home_social_image") if key in data)
     for image in images:
         if (not image["src"].startswith("assets/") or image["src"] not in archive.namelist()
                 or image["src"] in NONPUBLIC_ARCHIVE_ENTRIES or not image["alt"].strip()):

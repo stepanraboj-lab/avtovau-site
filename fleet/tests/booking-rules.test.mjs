@@ -60,3 +60,17 @@ test('сообщения для конкретной машины, без дат
     assert.equal(new URL(contactUrl(base, special)).searchParams.get('text'), special);
   }
 });
+
+test('Telegram декодирует пробелы, переносы, кириллицу и спецсимволы одним проходом', () => {
+  const body = 'Ёж и лиса + 10% & #?\nНовая строка';
+  const base = 'https://t.me/example?mode=chat#anchor';
+  const link = contactUrl(contactUrl(base, 'Предыдущий текст'), body);
+  const target = new URL(link);
+  assert.equal(target.search, `?mode=chat&text=${encodeURIComponent(body)}`);
+  assert.equal(decodeURIComponent(target.search.split('&text=')[1]), body);
+  assert.equal(target.hash, '#anchor');
+
+  const whatsapp = new URL('https://wa.me/12345678');
+  whatsapp.searchParams.set('text', body);
+  assert.equal(contactUrl(whatsapp.origin + whatsapp.pathname, body), whatsapp.href);
+});

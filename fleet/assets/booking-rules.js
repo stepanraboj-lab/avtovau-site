@@ -54,5 +54,7 @@ export function message(vehicle, start = '', end = '', result = {}) {
 export function contactUrl(base, body) {
   const url = new URL(base);
   url.searchParams.set('text', body);
+  // Telegram требует %20 для пробелов в параметре text.
+  if (url.hostname === 't.me') url.search = url.search.replaceAll('+', '%20');
   return url.href;
 }
