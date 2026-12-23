@@ -126,8 +126,7 @@ def status(vehicle):
         until = date.fromisoformat(vehicle["rented_until"])
         label = f'<time datetime="{until.isoformat()}">В аренде до {until:%d.%m.%Y}</time>'
     else:
-        label = {"available": escape(vehicle.get("available_label", "Доступен")),
-                 "unavailable": "Временно недоступен"}[kind]
+        label = {"available": "Доступна", "unavailable": "Временно недоступен"}[kind]
     return f'<span class="availability availability--{kind}">{label}</span>'
 
 
@@ -226,7 +225,7 @@ def metadata(company, vehicle, preview, legal):
         pickup = company["pickup"]
         graph = [
             {"@type": "Organization", "@id": organization_id, "url": url, "name": brand,
-             "alternateName": company["alternate_names"], "legalName": legal["operator"],
+             "alternateName": company["alternate_name"], "legalName": legal["operator"],
              "taxID": legal["inn"], "telephone": company["phone_display"],
              **({"email": legal["email"]} if legal["email"] else {}),
              "areaServed": ["Москва", "Московская область"],
@@ -238,7 +237,7 @@ def metadata(company, vehicle, preview, legal):
              "contactPoint": {"@type": "ContactPoint", "contactType": "Связь по аренде",
                               "telephone": company["phone_display"]}},
             {"@type": "WebSite", "@id": base + "/#website", "url": url, "name": brand,
-             "alternateName": company["website_aliases"], "inLanguage": "ru",
+             "alternateName": company["alternate_name"], "inLanguage": "ru",
              "publisher": {"@id": organization_id}},
         ]
     graph_json = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("<", "\\u003c")
