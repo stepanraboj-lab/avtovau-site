@@ -1,0 +1,44 @@
+name: Validate AutoVau for REG.RU
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Проверка архива и подготовка локального артефакта
+        required: true
+        default: validate
+        type: choice
+        options:
+          - validate
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    if: inputs.mode == 'validate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Validate archive and prepare REG.RU artifact
+        shell: bash
+        run: |
+          sha256sum site.zip > "$RUNNER_TEMP/reg-ru-site.zip.sha256"
+          python3 -B fleet/validate_reg_ru.py site.zip "$RUNNER_TEMP/reg-ru"
+          python3 -B fleet/tests/check.py
+          sha256sum --check "$RUNNER_TEMP/reg-ru-site.zip.sha256"
+          mv "$RUNNER_TEMP/reg-ru-site.zip.sha256" "$RUNNER_TEMP/reg-ru/site.zip.sha256"
+          (cd "$RUNNER_TEMP/reg-ru/public" && sha256sum --check --quiet ../SHA256SUMS)
+
+      - name: Upload validated website and checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: reg-ru-validate-${{ github.sha }}
+          path: ${{ runner.temp }}/reg-ru/
+          if-no-files-found: error
+          retention-days: 7
